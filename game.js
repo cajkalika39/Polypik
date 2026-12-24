@@ -20,7 +20,7 @@ const key='polypeak27',empty=()=>({names:[],teams:[],log:{},clocks:{}})
 let s=JSON.parse(localStorage.getItem(key)||'null')||empty(),r=0,q=0,mode=0,back=0
 const bank=()=>s.bank||0, id=k=>bank()*40+k, current=()=>banks[bank()]
 function variants(inRound=false){
- return '<div class="wrap variants"><b>Вариант</b>'+banks.map((_,b)=>btn(String(b+1),'changeBank('+b+','+inRound+')',b===bank()?'primary':'')).join('')+'<span class="muted small">Поликоины суммируются по всем вариантам</span></div>'
+ return '<div class="wrap variants"><b>Вариант</b>'+banks.map((_,b)=>btn(String(b+1),'changeBank('+b+','+inRound+')',b===bank()?'primary':'')).join('')+'<span class="muted small">Поликоины суммируются по всем вариантам</span>'+btn(ic(8)+'Эффекты','winterFX.menu()','fxbtn')+'</div>'
 }
 function changeBank(b,inside){s.bank=b;save();inside?board(r):home()}
 let active=null
@@ -64,11 +64,11 @@ window.addEventListener('pageshow',()=>{if(document.getElementById('taskTime')&&
 
 const save=()=>localStorage.setItem(key,JSON.stringify(s)),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(t,f,c='')=>`<button class="${c}" onclick="${f}">${t}</button>`,tag=(i,t)=>'<span class="tag">'+ic(i)+t+'</span>',team=i=>i%2===1,done=i=>Object.keys(s.log).filter(k=>Math.floor(k/10)==i+4*bank()).length,price=i=>[10,i%2?40:20,15,25][Math.floor(i%40/10)],sum=(j,i)=>Object.entries(s.log).reduce((a,[k,v])=>a+((i==null||Math.floor(k%40/10)==i)&&v.includes(j)?price(+k):0),0)
-function view(h,m=0){leave();mode=m;nav.innerHTML='<div class="brand"><img alt="" src="polimoda.webp">Полимода</div>'+['Турнир','Участники','Итоги','Правила'].map((a,i)=>btn(ic([1,5,6,7][i])+a,['home()','players()','scores()','rules()'][i],m===i?'on':'')).join('');app.innerHTML=h;window.scrollTo(0,0);tick();snow()}
+function view(h,m=0){winterFX.clear();leave();mode=m;nav.innerHTML='<div class="brand"><img alt="" src="polimoda.webp">Полимода</div>'+['Турнир','Участники','Итоги','Правила'].map((a,i)=>btn(ic([1,5,6,7][i])+a,['home()','players()','scores()','rules()'][i],m===i?'on':'')).join('');app.innerHTML=h;window.scrollTo(0,0);tick();snow()}
 function pop(t,h){dlg.innerHTML='<div class="row"><h3>'+t+'</h3>'+btn('Закрыть','dlg.close()','small')+'</div>'+h;dlg.showModal()}
-function rules(){pop('План на 90 минут','<p>5 мин · Откройте «Участники». Для самостоятельной игры добавьте одно имя. Для класса используйте общий экран, внесите имена и распределите команды. Можно играть по псевдонимам.</p>'+rounds.map(([n,t,_,d])=>'<p><b>'+t+' мин · '+n+'</b><br>'+d+'</p>').join('')+'<p>5 мин · В «Итогах» сохраните CSV. Каждый получает полную цену своей задачи. Ошибки не снимают поликоины.</p><p>На 90 минут выберите один из трёх вариантов по 40 задач. Вариант можно сменить в раунде. Счёт общий, а расписание шоу в каждом варианте своё.</p><p>Таймер раунда включается вручную. Таймер задачи стартует сразу и останавливается при выходе из карточки. На блиц и проверку решений даётся 90 секунд, на биржу 120 или 180, на финал 150. После сигнала можно ответить или добавить время. В одиночной игре решайте все раунды самостоятельно. Данные остаются в этом браузере. Вкладки и устройства не синхронизируются.</p>')}
+function rules(){pop('План на 90 минут','<p>5 мин · Откройте «Участники». Для самостоятельной игры добавьте одно имя. Для класса используйте общий экран, внесите имена и распределите команды. Можно играть по псевдонимам.</p>'+rounds.map(([n,t,_,d])=>'<p><b>'+t+' мин · '+n+'</b><br>'+d+'</p>').join('')+'<p>Во время игры нажмите на снег, чтобы бросить снежок, или на пса, чтобы его погладить. Под карточками можно сменить сцену и фон.</p><p>5 мин · В «Итогах» сохраните CSV. Каждый получает полную цену своей задачи. Ошибки не снимают поликоины.</p><p>На 90 минут выберите один из трёх вариантов по 40 задач. Вариант можно сменить в раунде. Счёт общий, а расписание шоу в каждом варианте своё.</p><p>Таймер раунда включается вручную. Таймер задачи стартует сразу и останавливается при выходе из карточки. На блиц и проверку решений даётся 90 секунд, на биржу 120 или 180, на финал 150. После сигнала можно ответить или добавить время. В одиночной игре решайте все раунды самостоятельно. Данные остаются в этом браузере. Вкладки и устройства не синхронизируются.</p>')}
 function home(){let next=rounds.findIndex((a,i)=>done(i)<10),n=rounds.reduce((a,_,i)=>a+done(i),0)
-view(`<section class="hero"><div><div class="eyebrow">${ic(8)} Полимода · Новый год 2027</div><h1>Зимний турнир</h1><div class="wrap">${tag(10,'ЕГЭ · Профиль')+tag(4,'90 минут')+tag(1,'120 задач')}</div>${btn(ic(9)+(n===40&&!won()?'Запустить шоу':n===40?'Смотреть итоги':n?'Продолжить игру':'Начать игру'),next<0?(won()?'scores()':'start(3)'):'start('+next+')')}</div></section>${variants()}<div class="row section"><h2>Раунды турнира</h2><span class="muted">${n} из 40 задач</span></div><div class="grid">${rounds.map(([name,time,d,_,ink,tint],i)=>`<button class="card" style="--ink:${ink};--tint:${tint}" onclick="start(${i})"><div class="row"><div class="badge">${ic(i)}</div><span class="type">${team(i)?'Командный':'Личный'}</span></div><h3>${name}</h3><p>${d}</p><div class="row">${tag(4,time+' мин')}<span>${done(i)?done(i)+' / 10':'10 задач'}</span></div></button>`).join('')}</div><div class="row section muted small"><span>Профильная математика · № 2, 4–12</span><span>За верные ответы начисляются поликоины</span></div>`)}
+view(`<section class="hero"><div><div class="eyebrow">${ic(8)} Полимода · Новый год 2027</div><h1>Зимний турнир</h1><div class="wrap">${tag(10,'ЕГЭ · Профиль')+tag(4,'90 минут')+tag(1,'120 задач')}</div>${btn(ic(9)+(n===40&&!won()?'Запустить шоу':n===40?'Смотреть итоги':n?'Продолжить игру':'Начать игру'),next<0?(won()?'scores()':'start(3)'):'start('+next+')')}</div></section>${variants()}<div class="row section"><h2>Раунды турнира</h2><span class="muted">${n} из 40 задач</span></div><div class="grid">${rounds.map(([name,time,d,_,ink,tint],i)=>`<button class="card" style="--ink:${ink};--tint:${tint}" onclick="start(${i})"><div class="row"><div class="badge"><img src="${['ball.webp','coin.webp','gift.webp','ornament.webp'][i]}" alt=""></div><span class="type">${team(i)?'Командный':'Личный'}</span></div><h3>${name}</h3><p>${d}</p><div class="tileSnow"><div style="width:${10*done(i)}%"></div></div><div class="row">${tag(4,time+' мин')}<span>${done(i)?done(i)+' / 10':'10 задач'}</span></div></button>`).join('')}</div><div class="row section muted small"><span>Профильная математика · № 2, 4–12</span><span>За верные ответы начисляются поликоины</span></div>`)}
 function start(i){r=i;if(s.names.length)return board(i);pop('Как играем?','<p>Один игрок вводит ответы сам. Для класса ведущий ведёт счёт на общем экране.</p><input id="nick" placeholder="Имя или псевдоним" maxlength="32"><div class="wrap">'+btn('Играть одному','solo()','primary')+btn('Играть классом','dlg.close();players(true)')+'</div>')}
 function solo(){s.names=[nick.value.trim()||'Игрок'];s.teams=[1];save();dlg.close();board(r)}
 function players(from=false){view(`<div class="row"><h2>Участники · ${s.names.length}</h2>${btn('К раунду','start(r)','primary')}</div><div class="panel"><p>Добавьте имена через запятую. Укажите номер команды для каждого игрока. Состав можно менять между раундами. Начисленные поликоины сохранятся за учениками.</p><form class="wrap" onsubmit="add();return false"><input id="names" placeholder="Ира, Антон, Саша" required><button class="primary">Добавить</button></form><p id="warn"></p>${s.names.map((n,j)=>`<div class="row"><b class="break">${esc(n)}</b><div class="wrap"><select aria-label="Команда" onchange="s.teams[${j}]=+this.value;save()">${Array.from({length:Math.max(s.names.length,...s.teams)},(_,k)=>'<option value="'+(k+1)+'" '+(s.teams[j]==k+1?'selected':'')+'>Команда '+(k+1)+'</option>').join('')}</select>${btn('Изменить','renamePlayer('+j+')','small')+(!Object.keys(s.log).length?btn('×','removePlayer('+j+')'):'')}</div></div>`).join('')}</div><p>Один участник включает автоматическую проверку. При двух и более участниках ответы сверяет ведущий. Удалять игроков можно до первого начисления или разбора.</p>`,1)}
@@ -104,28 +104,24 @@ function snow(){
  const layer=document.createElement('div');layer.className='snow';layer.setAttribute('aria-hidden','true')
  for(let i=0;i<60;i++){
  const a=document.createElement('i');a.style.cssText='left:'+Math.random()*100+'%;width:'+(1+Math.random()*4)+'px;animation-duration:'+(5+Math.random()*10)+'s;animation-delay:-'+Math.random()*15+'s';layer.append(a)}
- field.append(layer)
+ field.append(layer);field.insertAdjacentHTML("beforeend",lights())
 }
 function celebrate(final=false){
+ villageScene.emote(final||s.log[id(q)]?.length>0)
  if(!final&&!s.log[id(q)]?.length)return
- document.querySelector('.reward')?.remove()
- const box=document.createElement('aside');box.className='reward';box.setAttribute('role','status')
- box.innerHTML='<img alt="" src="polimoda.webp"><div><b>'+(final?'Шоу началось!':'+'+price(q)+' ПК')+'</b><br>'+(final?'С Новым годом!':s.log[id(q)].length>1?'Каждому за верный ответ':'Верный ответ!')+'</div>'
- document.body.append(box);setTimeout(()=>box.remove(),2700)
- if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
- for(let k=0;k<(final?155:50);k++){
- const a=document.createElement('i'),x=final?[20,50,80][k%3]:50,angle=Math.random()*6.283,v=80+Math.random()*370
- a.className='spark';a.style.left=x+'vw';a.style.top=(final?30:45)+'vh';a.style.background=['#ffc243','#18b478','#f7523b','#ffe9a7'][k%4]
- document.body.append(a)
- let frames=Array.from({length:25},(_,j)=>{let t=j/24;return {transform:'translate('+Math.sin(angle)*v*t+'px,'+((Math.cos(angle)*v-160)*t+610*t*t)+'px) rotate('+t*690+'deg)',opacity:Math.min(1,4-4*t)}})
- a.animate(frames,{duration:1300+Math.random()*700,delay:final?k%3*240:0,fill:'both'}).onfinish=()=>a.remove()
- }
+ winterFX.play(final?4:winterFX.drawNext(),false,final)
+}
+function lights(){
+ return '<div class="lights" aria-hidden="true">'+Array.from({length:6},(_,i)=>'<div>'+Array.from({length:6},(_,j)=>{
+ let u=(j+.5)/6
+ return '<i style="left:'+100*u+'%;top:'+(22*Math.sqrt(1-(2*u-1)**2)-1)+'px;--bulb:'+['#ffcc52','#fc6051','#fff7cc','#70ffd4'][(i*6+j)%4]+';animation-delay:-'+Math.random()*3+'s"></i>'
+ }).join('')+'</div>').join('')+'</div><div class="pendant"><img alt="" src="ornament.webp"></div>'
 }
 function showPlan(){document.querySelector('.stage').scrollIntoView({block:'center'})}
 function board(i){r=i;view(bar()+variants(true)+'<section class="panel"><div class="row"><h2>'+rounds[r][0]+'</h2><b>'+done(i)+' / 10</b></div><p>'+(s.names.length===1?rounds[r][2]+' Решайте самостоятельно. На каждую задачу одна попытка.':rounds[r][3])+'</p>'+(team(r)&&s.names.length>1?'<div class="wrap">'+[...new Set(s.teams)].map(k=>'<span class="type" style="background:#edf2fb">Команда '+k+' · '+s.names.filter((_,j)=>s.teams[j]===k).map(esc).join(', ')+'</span>').join('')+btn('Составы','players()','small')+'</div>':'')+'</section>'+(r===3?code():'')+'<div class="tiles">'+current().map(([n],k)=>Math.floor(k/10)!==r?'':btn('<small>'+(r===3?(k<35?'Свет ':'Звук ')+(k%5+1)+' · ':'')+'№ '+n+'</small>'+(r===3?stages[k-30]:topics[n])+'<strong>'+(s.log[id(k)]?s.log[id(k)].length?'✓ Начислено':'Разобрано':price(k)+' ПК · '+fmt(limit(k)))+'</strong>','question('+k+')',s.log[id(k)]?s.log[id(k)].length?'done':'miss':'')).join('')+'</div><div class="row section"><p>ПК — поликоины</p>'+btn(r===3&&!won()?'К расписанию':r===3?'Итоги турнира':'Следующий раунд',r===3?(won()?'scores()':'showPlan()'):'board(r+1)','primary')+'</div>')}
-function question(i){q=i;let [n,t]=current()[i];view(bar()+'<section class="panel"><div class="row">'+btn('К заданиям','board(r)')+'<b>Вариант '+(bank()+1)+' · '+rounds[r][0]+' · '+(i%10+1)+'/10</b><span class="coin">'+price(i)+' ПК</span></div><strong>№ '+n+' · '+topics[n]+(r===3?' · '+stages[i-30]:'')+'</strong><div class="question">'+esc(t)+'</div><div id="answer"></div></section>')
+function question(i){villageScene.first();q=i;let [n,t]=current()[i];view(bar()+'<section class="panel"><div class="row">'+btn('К заданиям','board(r)')+'<b>Вариант '+(bank()+1)+' · '+rounds[r][0]+' · '+(i%10+1)+'/10</b><span class="coin">'+price(i)+' ПК</span></div><strong>№ '+n+' · '+topics[n]+(r===3?' · '+stages[i-30]:'')+'</strong><div class="question">'+esc(t)+'</div><div id="answer"></div></section>')
 if(s.log[id(q)])return reveal()
-document.querySelector('.question').insertAdjacentHTML('beforebegin',timerUI());runTimer()
+document.querySelector('.question').insertAdjacentHTML('beforebegin',timerUI());runTimer();villageScene.encourage(n)
 answer.innerHTML=s.names.length>1?'<p>Соберите ответы '+(team(r)?'команд':'учеников')+' до открытия разбора.</p><br>'+btn('Показать решение','reveal()','primary'):r===2?'<div class="wrap">'+btn('Верно','check(1)','primary')+btn('Есть ошибка','check(0)')+'</div>':'<form class="wrap" onsubmit="check(val.value);return false"><input required id="val" autocomplete="off" placeholder="Число, например −0,5"><button class="primary">Проверить</button></form><p id="error"></p>'}
 function check(v){if(s.log[id(q)])return;let a=String(v).trim().replace(',','.').replace('−','-');if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(a)){error.textContent='Введите число без единиц измерения.';return}s.log[id(q)]=+a===current()[q][2]?[0]:[];save();question(q);celebrate()}
 function reveal(){leave();document.getElementById('taskTime')?.remove();let [,,a,d]=current()[q],old=s.log[id(q)],solo=s.names.length===1
@@ -138,3 +134,14 @@ function scores(){view('<div class="row"><h2>Итоги турнира</h2>'+btn
 function downloadCSV(){let csv=rows().map(row=>row.map(x=>'"'+String(x).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(';')).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='policoins.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function resetGame(){pop('Начать заново?', '<p>Все участники и результаты будут удалены из этого браузера. Сохраните ведомость перед сбросом.</p><div class="wrap">'+btn('Скачать CSV','downloadCSV()')+btn('Удалить и начать заново','s=empty();r=0;save();dlg.close();home()','primary')+'</div>')}
 home()
+
+function petGuide(){
+ pop('Зимняя поляна',`<p>Играй мышкой или пальцем. Таймер задания продолжает идти.</p>
+ <p><b>Горка и санки.</b> Потяни красную лопату вверх. Пёс сам скатится! Потяни петлю верёвки в сторону. Сначала верёвка натянется, потом санки поедут. Отпусти их на склоне, чтобы скатиться вниз. Опусти флажок до земли, чтобы убрать горку.</p>
+ <p><b>Снежки.</b> Зажми свободное место на поляне. Перенеси снежок на пса и отпусти. Перетащи шляпу на пса или забери нос. Верни их на место тем же движением. Нажми на живот снеговика, чтобы рассыпать его. Понаблюдай за реакцией пса или погладь его. Ещё одно нажатие на обломки поможет собрать снеговика.</p>
+ <p><b>Игрушки.</b> Возьми шар у ёлки или прямо у пса. Поводи им по поляне, затем отпусти на ветке. Если отпустить в стороне, пёс понесёт шар сам. Потряси ёлку или открой подарок.</p>
+ <p><b>Дай лапу!</b> Нажми на пса или погладь его. Можно просто наблюдать, как он выбирает себе занятие.</p>`)
+}
+function snowMenu(){
+ pop('Что слепим?', '<p>Выбери фигуру. Пёс слепит выбранную фигуру в центре поляны. Если он построил что-то вместо снеговика, нажми на постройку слева, чтобы вернуть снеговика. У снеговика можно снять шляпу и морковку.</p><div class="wrap">'+['Снеговик','Заяц','Крепость','Иглу','Домик','Паровоз','Тюлень'].map((name,i)=>btn(name,'dlg.close();villageScene.sculpt('+i+')','primary')).join('')+'</div>')
+}
