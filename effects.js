@@ -1,8 +1,8 @@
 const winterFX=(()=>{
- const labels=['Снежок в экран','Ледяное стекло','Следы Полимоды','Поликоинопад','Северное сияние','Снежная атака','Подарки с неба','Ёлочный маятник','Сюрприз от пса','Снежный вихрь','Звёздный дождь','Праздничная гонка']
+ const labels=['Снежок в экран','Ледяное стекло','Следы Полимона','Поликоинопад','Северное сияние','Снежная атака','Подарки с неба','Ёлочный маятник','Сюрприз от пса','Снежный вихрь','Звёздный дождь','Праздничная гонка']
  const rnd=(a,b)=>a+Math.random()*(b-a),tau=Math.PI*2,cl=x=>Math.min(1,Math.max(0,x)),ease=x=>1-(1-cl(x))**3
  const pref=matchMedia('(prefers-reduced-motion: reduce)')
- const assets=['ball.webp','ornament.webp','gift.webp','coin.webp','pup.webp'].map(n=>{const img=new Image();img.src=n;return img})
+ const assets=['assets/effects/04.webp','assets/effects/05.webp','assets/effects/06.webp','assets/backgrounds/02.webp','assets/effects/07.webp'].map(n=>{const img=new Image();img.src=n;return img})
  let frame,canvas,off=localStorage.getItem('winterQuiet')==='yes'
  let deck=JSON.parse(localStorage.getItem('winterDeck12')||'null')||[],last=Number(localStorage.getItem('winterLast')??-1)
  function drawNext(){
@@ -23,7 +23,7 @@ const winterFX=(()=>{
  function play(kind,trial=false,final=false){
   clear()
   const box=document.createElement('aside');box.className='reward';box.setAttribute('role','status')
-  box.innerHTML='<img alt="" src="polimoda.webp"><div><b>'+(trial?labels[kind]:final?'Шоу началось!':'+'+price(q)+' ПК')+'</b><br>'+(trial?'Предпросмотр':final?'С Новым годом!':s.log[id(q)].length>1?'Каждому за верный ответ':'Верный ответ!')+'</div>'
+  box.innerHTML='<img alt="" src="assets/effects/08.webp"><div><b>'+(trial?labels[kind]:final?'Шоу началось!':'+'+price(id(q))+' ПК')+'</b><br>'+(trial?'Предпросмотр':final?'С Новым годом!':splitNotice())+'</div>'
   document.body.append(box);setTimeout(()=>box.remove(),final?4000:2300)
   if(!trial&&(off||pref.matches))return
   canvas=document.createElement('canvas');canvas.className='fx';canvas.setAttribute('aria-hidden','true');document.body.append(canvas)
@@ -140,12 +140,34 @@ const winterFX=(()=>{
    }
   }
   function paws(t){
+   // A single silhouette per stamp, with alternating left and right steps.
+   const size=Math.min(36,m*.043),angle=Math.atan2(w*.105,h*.075)
    for(let i=0;i<8;i++){
-    let u=t-i*.145;if(u<0)continue
-    c.save();c.globalAlpha*=cl((1.1-u)*2);c.translate(w*(flip>0?.12+.11*i:.88-.11*i),h*(.84-i*.09+(i%2?.054:-.054)))
-    c.rotate(flip*.83);let size=m*.065*(1+.28*Math.exp(-u*17));c.scale(size,size)
-    c.shadowColor='#004e39';c.shadowBlur=9
-    for(const [x,y,r] of [[0,.22,.46],[-.26,.36,.33],[.26,.36,.33],[-.65,-.19,.21],[.65,-.19,.21],[-.25,-.61,.24],[.25,-.61,.24]])dot(x,y,r,i===7?'#ffcd56':'#ffffff')
+    const u=t-i*.16
+    if(u<0||u>1.02)continue
+    const side=i%2?1:-1,r=size*(1+.09*Math.exp(-u*16))
+    c.save()
+    c.globalAlpha*=cl(u*16)*cl((1.02-u)*2.7)
+    c.translate(w*(flip>0?.13+.105*i:.87-.105*i),h*(.8-.075*i))
+    c.rotate(flip*angle);c.translate(side*r*.65,0);c.rotate(side*.105)
+    c.scale(r,r)
+    c.beginPath()
+    c.moveTo(0,-.17)
+    c.bezierCurveTo(.23,-.17,.29,.04,.47,.23)
+    c.bezierCurveTo(.69,.46,.54,.73,.29,.67)
+    c.bezierCurveTo(.04,.60,-.04,.60,-.29,.67)
+    c.bezierCurveTo(-.54,.73,-.69,.46,-.47,.23)
+    c.bezierCurveTo(-.29,.04,-.23,-.17,0,-.17)
+    c.closePath()
+    for(const d of [-1,1]){
+     for(const [x,y,rx,ry,a] of [[.22,-.54,.165,.247,.13],[.59,-.23,.145,.214,.42]]){
+      c.moveTo(d*x+rx*Math.cos(a),y+rx*Math.sin(d*a))
+      c.ellipse(d*x,y,rx,ry,d*a,0,tau)
+      c.closePath()
+     }
+    }
+    c.lineWidth=.055;c.strokeStyle='#225572b3';c.stroke()
+    c.fillStyle=i===7?'#ffc653':'#e3f7ff';c.fill()
     c.restore()
    }
   }
