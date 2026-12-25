@@ -1,5 +1,5 @@
 const villageScene=(()=>{
- const art=['assets/effects/07.webp','assets/dog/09.webp','assets/effects/04.webp','assets/effects/05.webp','assets/effects/06.webp','assets/backgrounds/02.webp','assets/dog/10.webp','assets/dog/11.webp','assets/dog/12.webp','assets/dog/13.webp','assets/dog/14.webp','assets/dog/15.webp'].map(src=>{let i=new Image();i.src=src;return i})
+ const art=['effects-07.webp','dog-09.webp','effects-04.webp','effects-05.webp','effects-06.webp','backgrounds-02.webp','dog-10.webp','dog-11.webp','dog-12.webp','dog-13.webp','dog-14.webp','dog-15.webp'].map(src=>{let i=new Image();i.src=src;return i})
  const stage=document.getElementById('village'),c=stage.getContext('2d'),tau=2*Math.PI
  const clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x))
  let w,h,H,X,Y,T,base,start=performance.now(),scene=0,prior=0,raf

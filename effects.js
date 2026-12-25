@@ -2,7 +2,7 @@ const winterFX=(()=>{
  const labels=['Снежок в экран','Ледяное стекло','Следы Полимона','Поликоинопад','Северное сияние','Снежная атака','Подарки с неба','Ёлочный маятник','Сюрприз от пса','Снежный вихрь','Звёздный дождь','Праздничная гонка']
  const rnd=(a,b)=>a+Math.random()*(b-a),tau=Math.PI*2,cl=x=>Math.min(1,Math.max(0,x)),ease=x=>1-(1-cl(x))**3
  const pref=matchMedia('(prefers-reduced-motion: reduce)')
- const assets=['assets/effects/04.webp','assets/effects/05.webp','assets/effects/06.webp','assets/backgrounds/02.webp','assets/effects/07.webp'].map(n=>{const img=new Image();img.src=n;return img})
+ const assets=['effects-04.webp','effects-05.webp','effects-06.webp','backgrounds-02.webp','effects-07.webp'].map(n=>{const img=new Image();img.src=n;return img})
  let frame,canvas,off=localStorage.getItem('winterQuiet')==='yes'
  let deck=JSON.parse(localStorage.getItem('winterDeck12')||'null')||[],last=Number(localStorage.getItem('winterLast')??-1)
  function drawNext(){
@@ -23,7 +23,7 @@ const winterFX=(()=>{
  function play(kind,trial=false,final=false){
   clear()
   const box=document.createElement('aside');box.className='reward';box.setAttribute('role','status')
-  box.innerHTML='<img alt="" src="assets/effects/08.webp"><div><b>'+(trial?labels[kind]:final?'Шоу началось!':'+'+price(id(q))+' ПК')+'</b><br>'+(trial?'Предпросмотр':final?'С Новым годом!':splitNotice())+'</div>'
+  box.innerHTML='<img alt="" src="effects-08.webp"><div><b>'+(trial?labels[kind]:final?'Шоу началось!':'+'+price(id(q))+' ПК')+'</b><br>'+(trial?'Предпросмотр':final?'С Новым годом!':splitNotice())+'</div>'
   document.body.append(box);setTimeout(()=>box.remove(),final?4000:2300)
   if(!trial&&(off||pref.matches))return
   canvas=document.createElement('canvas');canvas.className='fx';canvas.setAttribute('aria-hidden','true');document.body.append(canvas)
