@@ -12,9 +12,19 @@ function enlargeGraph(i){
  dlg.classList.add('largeGraph')
  dlg.addEventListener('close',()=>dlg.classList.remove('largeGraph'),{once:true})
 }
+function showTaskSource(button){
+ const link=button.nextElementSibling
+ button.remove()
+ link.style.display='flex'
+ link.focus({preventScroll:true})
+}
+function taskSource(url,label){
+ const icon='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;width:18px;height:18px"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg>'
+ return '<div style="margin-top:10px"><button type="button" aria-label="Показать источник задания" onclick="showTaskSource(this)" style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border:1px solid #d5e3eb;background:#f1f7fa;color:#325979;border-radius:12px;cursor:pointer">'+icon+'</button><a class="sourcePDF" style="display:none;align-items:center;gap:9px;min-height:40px;margin:0;padding:0 10px;box-sizing:border-box;max-width:100%;border-radius:12px;background:#f1f7fa" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+icon+'<span>'+esc(label)+' · PDF ↗</span></a></div>'
+}
 function newDrawing(k,t){
  const row=banks[Math.floor(k/40)][k%40],i=row[4],url=row[5],label=row[6],pic=exactFigures[i]
  let fig=''
  if(pic)fig=(pic.endsWith('.png')||[508,511].includes(i))?'<button type="button" class="origGraph" onclick="enlargeGraph('+i+')"><img src="'+pic+'" alt="'+(row[0]===2?'Векторы':i===108?'График и касательная':[808,908,1008,308].includes(i)?'График производной':'График из условия')+'"><span>Увеличить рисунок ↗</span></button>':'<img class="winterPic" alt="" src="'+pic+'">'
- return '<div class="paperRow"><div class="problemText">'+typeset(t)+(k%40>=20&&k%40<30?'<div class="proposed">Ответ игрока <b>'+attempt(row)[1]+'</b></div>':'')+'<a class="sourcePDF" href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+' · PDF ↗</a></div>'+fig+'</div>'
+ return '<div class="paperRow"><div class="problemText">'+typeset(t)+(k%40>=20&&k%40<30?'<div class="proposed">Ответ игрока <b>'+attempt(row)[1]+'</b></div>':'')+taskSource(url,label)+'</div>'+fig+'</div>'
 }
